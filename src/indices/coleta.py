@@ -18,6 +18,7 @@ Séries SGS usadas (códigos conferidos na documentação):
 
 from __future__ import annotations
 
+import time
 from datetime import date
 from pathlib import Path
 
@@ -28,6 +29,11 @@ import requests
 RAIZ = Path(__file__).resolve().parents[2]
 BASE = RAIZ / "data" / "raw" / "indices_mensal_base.csv"
 URL_SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados"
+PROCESSADO = RAIZ / "data" / "processed" / "indices_mensal.csv"
+# A API do SGS às vezes responde 503 ou uma página vazia por alguns segundos:
+# tentamos de novo antes de desistir (esperas em segundos entre as tentativas).
+ESPERAS = (5, 20, 60)
+CABECALHOS = {"Accept": "application/json", "User-Agent": "indices-mercado-2026 (github.com/mlsantos92)"}
 
 CLASSES = {
     "IBOV": "Ações Brasil", "S&P 500": "Ações EUA", "IMA-B": "RF Inflação",
@@ -49,13 +55,28 @@ def ler_base(caminho: Path = BASE) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------ API SGS
-def sgs(codigo: int, inicio: date, fim: date, timeout: int = 30) -> pd.Series:
-    """Baixa uma série do SGS entre duas datas (a API exige dataFinal)."""
+def sgs(codigo: int, inicio: date, fim: date, timeout: int = 30, esperas=ESPERAS) -> pd.Series:
+    """Baixa uma série do SGS entre duas datas (a API exige dataFinal).
+
+    Falhas passageiras (503, timeout, resposta que não é JSON) são tentadas de
+    novo após as ``esperas``; só a última falha é repassada como RequestException.
+    """
     params = {"formato": "json", "dataInicial": inicio.strftime("%d/%m/%Y"),
               "dataFinal": fim.strftime("%d/%m/%Y")}
-    r = requests.get(URL_SGS.format(codigo=codigo), params=params, timeout=timeout)
-    r.raise_for_status()
-    d = pd.DataFrame(r.json())
+    for i, espera in enumerate((0, *esperas)):
+        if espera:
+            time.sleep(espera)
+        try:
+            r = requests.get(URL_SGS.format(codigo=codigo), params=params, timeout=timeout, headers=CABECALHOS)
+            r.raise_for_status()
+            dados = r.json()
+            if not isinstance(dados, list):
+                raise ValueError("resposta inesperada do SGS")
+            break
+        except (requests.RequestException, ValueError) as erro:
+            if i == len(esperas):
+                raise requests.RequestException(f"SGS {codigo}: {erro}") from erro
+    d = pd.DataFrame(dados)
     d["data"] = pd.to_datetime(d["data"], dayfirst=True)
     return d.set_index("data")["valor"].astype(float)
 
@@ -117,9 +138,12 @@ def montar(usar_api: bool = True, verbose: bool = True) -> pd.DataFrame:
     try:
         oficial = baixar_bcb(base["mes"].min().start_time.date(), date.today())
     except requests.RequestException as erro:
+        oficial = _oficial_da_rodada_anterior()
         if verbose:
-            print(f"API do BCB indisponível ({erro.__class__.__name__}); usando só a base.")
-        return base
+            print(f"API do BCB indisponível ({erro}); "
+                  + ("usando os dados do BCB da rodada anterior." if len(oficial) else "usando só a base."))
+        if not len(oficial):
+            return base
 
     chave = ["mes", "indice"]
     comp = base.merge(oficial, on=chave, suffixes=("_base", "_bcb"))
@@ -133,6 +157,18 @@ def montar(usar_api: bool = True, verbose: bool = True) -> pd.DataFrame:
     fica = fica[fica["_merge"] == "left_only"].drop(columns="_merge")
     oficial = oficial[oficial["mes"] <= base["mes"].max()]
     return pd.concat([fica, oficial], ignore_index=True).sort_values(chave).reset_index(drop=True)
+
+
+def _oficial_da_rodada_anterior(caminho: Path | None = None) -> pd.DataFrame:
+    """Linhas do BCB gravadas na última rodada que deu certo (cache)."""
+    caminho = caminho or PROCESSADO
+    if not caminho.exists():
+        return pd.DataFrame()
+    d = pd.read_csv(caminho)
+    d = d[d["fonte"].astype(str).str.startswith("BCB")].copy()
+    d["mes"] = pd.PeriodIndex(d["mes"], freq="M")
+    d["previa"] = d["previa"].astype(str).str.lower().isin(["true", "1"])
+    return d
 
 
 def em_reais(em_dolar: pd.Series, dolar: pd.Series) -> pd.Series:

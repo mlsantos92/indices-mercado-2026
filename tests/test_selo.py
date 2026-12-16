@@ -35,7 +35,26 @@ def test_amarelo_com_dolar_defasado():
     assert r["cor"] == "amarelo"
 
 
-def test_vermelho_sem_api_ou_com_testes_falhando():
+def test_vermelho_sem_dados_ou_com_testes_falhando():
     esperado = date(2026, 11, 11)
-    assert avaliar(None, None, esperado, True)["cor"] == "vermelho"
+    assert avaliar(None, None, esperado, True, api_ok=False)["cor"] == "vermelho"
     assert avaliar(date(2026, 11, 11), date(2026, 11, 11), esperado, False)["cor"] == "vermelho"
+
+
+def test_falha_passageira_da_api_mantem_verde_com_dados_ainda_atuais():
+    esperado = date(2026, 11, 11)
+    r = avaliar(date(2026, 11, 11), date(2026, 11, 11), esperado, True, api_ok=False)
+    assert r["cor"] == "verde" and r["api_bcb"] != "ok"
+
+
+def test_falha_da_api_com_dados_velhos_fica_amarelo():
+    esperado = date(2026, 11, 12)
+    r = avaliar(date(2026, 11, 10), date(2026, 11, 10), esperado, True, api_ok=False)
+    assert r["cor"] == "amarelo"
+
+
+def test_datas_anteriores_lidas_do_status(tmp_path):
+    from indices.selo import datas_anteriores
+    (tmp_path / "status.json").write_text('{"dolar_ate": "2026-12-15", "cdi_ate": "2026-12-14"}')
+    assert datas_anteriores(tmp_path / "status.json") == (date(2026, 12, 15), date(2026, 12, 14))
+    assert datas_anteriores(tmp_path / "nao_existe.json") == (None, None)

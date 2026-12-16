@@ -87,6 +87,7 @@ python -m indices.carteira --pesos "CDI=90,BTC=10" --valor-hoje 200000
 - Com 12 meses, volatilidade, Sharpe e correlação são estimativas instáveis: servem para comparar, não para prever.
 - No histórico, o Sharpe usa um retorno por ano. Com poucos anos (5 completos = 5 observações), é uma régua de comparação, não uma medida estatisticamente firme.
 - O Bitcoin só tem dados de 2020 em diante: com ele na carteira, o estudo começa em 2020.
+- Selo de situação: verde com dados do BCB do último dia útil e testes passando. Quando a API do BCB oscila (503 ou resposta vazia), cada série é tentada mais 3 vezes; se ainda assim falhar, a rodada usa os dados do BCB da rodada anterior e o selo só muda se esses dados ficarem defasados (amarelo) ou se os testes falharem (vermelho).
 - Retornos de índices não descontam custos, impostos nem taxas de produtos reais.
 - Análise descritiva, não recomendação de investimento.
 
