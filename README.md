@@ -1,7 +1,7 @@
 # Índices de mercado: quem venceu a inflação, em 2026 e em 15 anos?
 
 [![Atualização diária](https://github.com/mlsantos92/indices-mercado-2026/actions/workflows/atualizar.yml/badge.svg)](https://github.com/mlsantos92/indices-mercado-2026/actions/workflows/atualizar.yml)
-**[Ver painel ao vivo](https://mlsantos92.github.io/indices-mercado-2026/)** · CDI, IPCA e dólar atualizados pela API do Banco Central em dias úteis às 08h30 e 19h, com selo de situação, mês a mês de 2026, fechamento anual desde 2011 e análise por período.
+**[Ver painel ao vivo](https://mlsantos92.github.io/indices-mercado-2026/)** · CDI, IPCA (com a prévia IPCA-15) e dólar atualizados pela API do Banco Central em dias úteis às 08h30, 12h e 19h, com selo de situação, mês a mês de 2026, fechamento anual desde 2011 e análise por período.
 
 Análise de **retorno e risco** de 10 índices que representam as principais classes de ativos de um investidor brasileiro: renda fixa pós, pré e inflação, ações Brasil e EUA, fundos imobiliários, multimercados, dólar, Bitcoin e a própria inflação. O S&P 500 aparece **em dólar e em reais**. Por cima dos índices, uma **carteira teórica** com taxa do cliente, aportes anuais e Sharpe comparado ao mercado.
 
@@ -26,7 +26,7 @@ Análise de **retorno e risco** de 10 índices que representam as principais cla
 
 ![Sharpe comparado](outputs/sharpe_mercado.png)
 
-> O IPCA de out/26 é a prévia (IPCA-15) até o IBGE divulgar o índice cheio; o pipeline marca esses valores como preliminares.
+> **Inflação sempre em dia:** quando o IBGE divulga o IPCA-15, ele entra como prévia do IPCA do mês (série 7478 do SGS) e é marcado como preliminar; quando sai o IPCA cheio (série 433), ele substitui a prévia automaticamente. Cada mês é fechado com os demais índices logo depois que termina, e a prévia vale até o IPCA oficial sair, por volta do dia 10 do mês seguinte.
 
 ## O que o projeto faz
 

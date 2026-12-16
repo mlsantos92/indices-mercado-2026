@@ -11,6 +11,7 @@ Duas fontes:
 Séries SGS usadas (códigos conferidos na documentação):
 - 12  : CDI diário, % ao dia  -> encadeado para % no mês
 - 433 : IPCA, % no mês
+- 7478: IPCA-15, % no mês (prévia do IPCA; usada enquanto o IPCA do mês não sai)
 - 1   : dólar comercial (venda), R$ por US$, diário -> variação do último
         valor de cada mês
 """
@@ -72,7 +73,11 @@ def variacao_mensal_fim_de_mes(diario: pd.Series) -> pd.Series:
 
 
 def baixar_bcb(inicio: date, fim: date) -> pd.DataFrame:
-    """CDI, IPCA e dólar mensais a partir das séries oficiais."""
+    """CDI, IPCA e dólar mensais a partir das séries oficiais.
+
+    O IPCA-15 (série 7478) entra como prévia (``previa=True``) nos meses em
+    que o IBGE ainda não divulgou o IPCA cheio; quando o IPCA sai, ele substitui.
+    """
     # um mês a mais no começo para calcular a primeira variação do dólar
     antes = (pd.Timestamp(inicio) - pd.offsets.MonthBegin(1)).date()
     series = {
@@ -80,7 +85,17 @@ def baixar_bcb(inicio: date, fim: date) -> pd.DataFrame:
         "IPCA": sgs(433, inicio, fim).pipe(lambda s: s.set_axis(s.index.to_period("M"))),
         "Dólar": variacao_mensal_fim_de_mes(sgs(1, antes, fim)),
     }
+    try:
+        ipca15 = sgs(7478, inicio, fim)
+        ipca15 = ipca15.set_axis(ipca15.index.to_period("M"))
+    except (requests.RequestException, ValueError, KeyError):
+        ipca15 = pd.Series(dtype=float)
     linhas = []
+    for mes, v in ipca15.dropna().items():
+        if mes >= pd.Period(inicio, "M") and mes not in series["IPCA"].index:
+            linhas.append({"mes": mes, "classe": CLASSES["IPCA"], "indice": "IPCA",
+                           "retorno_pct": round(float(v), 2), "previa": True,
+                           "fonte": "BCB/SGS (IPCA-15)"})
     for indice, s in series.items():
         for mes, v in s.dropna().items():
             if mes >= pd.Period(inicio, "M"):

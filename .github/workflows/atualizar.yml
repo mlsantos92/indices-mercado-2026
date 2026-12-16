@@ -2,8 +2,10 @@ name: Atualizar índices diariamente
 
 on:
   schedule:
-    # 08:30 e 19:00 em Brasília (11:30 e 22:00 UTC), de segunda a sexta
+    # 08:30, 12:00 e 19:00 em Brasília (11:30, 15:00 e 22:00 UTC), de segunda a sexta.
+    # A rodada das 12h pega no mesmo dia o IPCA e o IPCA-15, que o IBGE divulga às 9h.
     - cron: "30 11 * * 1-5"
+    - cron: "0 15 * * 1-5"
     - cron: "0 22 * * 1-5"
   workflow_dispatch:
 

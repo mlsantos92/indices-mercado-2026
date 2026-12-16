@@ -24,10 +24,13 @@ def test_anual_completo_e_bitcoin_so_desde_2020():
 
 
 def test_ano_parcial_usa_os_meses_fechados():
-    anuais, meses = historico.com_ano_parcial(historico.ler_anual(), coleta.em_colunas(coleta.ler_base()))
-    assert meses.loc[2026] == 10 and meses.loc[2025] == 12
-    # 2026 do CDI = composição dos meses de jan a out
-    assert anuais.loc[2026, "CDI"] == pytest.approx(11.68, abs=0.01)
+    largo = coleta.em_colunas(coleta.ler_base())
+    anuais, meses = historico.com_ano_parcial(historico.ler_anual(), largo)
+    cdi_2026 = largo.loc[largo.index.year == 2026, "CDI"]
+    # 2026 conta só os meses já fechados na base (cresce a cada fechamento de mês)
+    assert meses.loc[2026] == len(cdi_2026) and meses.loc[2025] == 12
+    # 2026 do CDI = composição dos meses fechados
+    assert anuais.loc[2026, "CDI"] == pytest.approx(((1 + cdi_2026 / 100).prod() - 1) * 100, abs=0.01)
 
 
 def _base(pre=None, pesos=None):
