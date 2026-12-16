@@ -2,9 +2,9 @@
  "cor": "verde",
  "motivo": "dados do BCB do último dia útil e testes passando",
  "pregao_esperado": "2026-12-15",
- "dolar_ate": "2026-12-15",
+ "dolar_ate": "2026-12-16",
  "cdi_ate": "2026-12-15",
  "testes": "ok",
  "api_bcb": "ok",
- "atualizado_em": "2026-12-16 11:12"
+ "atualizado_em": "2026-12-16 17:22"
 }
