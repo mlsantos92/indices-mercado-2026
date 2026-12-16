@@ -1,9 +1,9 @@
 {
- "cor": "vermelho",
- "motivo": "API do BCB indisponível ou testes falharam",
+ "cor": "verde",
+ "motivo": "dados do BCB do último dia útil e testes passando",
  "pregao_esperado": "2026-12-15",
- "dolar_ate": null,
- "cdi_ate": null,
+ "dolar_ate": "2026-12-15",
+ "cdi_ate": "2026-12-15",
  "testes": "ok",
- "atualizado_em": "2026-12-16 06:43"
+ "atualizado_em": "2026-12-16 11:04"
 }
