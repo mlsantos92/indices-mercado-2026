@@ -122,12 +122,12 @@ mes,classe,indice,retorno_pct,previa,fonte
 2026-10,Inflação,IPCA,0.14,False,BCB/SGS
 2026-10,RF Pré,IRF-M,-1.52,False,base
 2026-10,Ações EUA,S&P 500,-0.93,False,base
-2026-11,Bitcoin,BTC,-23.27,False,base
+2026-11,Bitcoin,BTC,-21.15,False,base
 2026-11,RF Pós,CDI,0.97,False,BCB/SGS
 2026-11,Dólar,Dólar,2.38,False,BCB/SGS
 2026-11,Ações Brasil,IBOV,6.21,False,base
-2026-11,Imobiliário,IFIX,-2.2,False,base
-2026-11,Multimercado,IHFA,1.38,False,base
+2026-11,Imobiliário,IFIX,1.22,False,base
+2026-11,Multimercado,IHFA,1.85,False,base
 2026-11,RF Inflação,IMA-B,3.1,False,base
 2026-11,Inflação,IPCA,0.36,False,BCB/SGS
 2026-11,RF Pré,IRF-M,3.71,False,base
