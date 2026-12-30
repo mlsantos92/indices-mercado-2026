@@ -78,7 +78,7 @@ python -m indices.carteira --pesos "CDI=90,BTC=10" --valor-hoje 200000
 ## Fontes
 
 - **Banco Central do Brasil, SGS** (API pública, sem cadastro): série 12 (CDI diário), 433 (IPCA mensal) e 1 (dólar comercial, venda).
-- **Base mensal** (`data/raw/indices_mensal_base.csv`, nov/25 a out/26): IBOV, S&P 500, IMA-B, IRF-M, IFIX, IHFA e Bitcoin pela [Mais Retorno](https://maisretorno.com); IPCA do IBGE.
+- **Base mensal** (`data/raw/indices_mensal_base.csv`, nov/25 a out/26): IBOV, S&P 500, IMA-B, IRF-M, IFIX, IHFA e Bitcoin pela [Mais Retorno](https://maisretorno.com); IPCA do IBGE. Em nov/26, o IFIX vem da B3, o IHFA da ANBIMA e o Bitcoin em reais do Mercado Bitcoin.
 - **Base anual** (`data/raw/indices_anual.csv`, 2011 a 2025): tabela "15 anos" da [Meu Patrimônio](https://meupatrimonio.com) (31/12/2025). Bitcoin de 2020 a 2025 pela Mais Retorno ([MarketVector Bitcoin Benchmark Rate](https://maisretorno.com/indice/bbr)), em dólar, convertido para reais.
 - **S&P 500** é o índice **em dólar** (price return, sem dividendos). A versão em reais é derivada com o dólar da mesma base.
 
