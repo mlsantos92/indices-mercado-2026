@@ -1,10 +1,10 @@
 {
  "cor": "verde",
- "motivo": "dados do BCB do último dia útil e testes passando (API instável nesta rodada; vale a rodada anterior)",
+ "motivo": "dados do BCB do último dia útil e testes passando",
  "pregao_esperado": "2026-12-29",
  "dolar_ate": "2026-12-29",
  "cdi_ate": "2026-12-28",
  "testes": "ok",
- "api_bcb": "instável nesta rodada",
- "atualizado_em": "2026-12-29 22:50"
+ "api_bcb": "ok",
+ "atualizado_em": "2026-12-29 23:30"
 }
